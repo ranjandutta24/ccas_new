@@ -521,18 +521,66 @@ export class Compressor5Component implements OnInit {
       this.com5 = data;
       // console.log(this.com5['InletAirTempStage3']);
 
-      this.updateChart('chartOptions1', this.com5['LubeoilTemp'], 60);
-      this.updateChart('chartOptions2', this.com5['DischargeAirTemp'], 60);
-      this.updateChart('chartOptions3', this.com5['InletAirTempStage2'], 60);
-      this.updateChart('chartOptions4', this.com5['InletAirTempStage3'], 60);
+      // Convert Fahrenheit to Celsius for Lube Oil Temp: round((5 * (rawLubeOilTemp * 100) - 160) / 9)
+      const rawLubeOilTemp = this.com5['LubeoilTemp'] ?? this.com5['LubeOilTemp'] ?? this.com5['AI_5_COMP5'] ?? this.com5['AI-5-COMP5'];
+      const convertedLubeOilTemp = rawLubeOilTemp !== undefined && rawLubeOilTemp !== null
+        ? Math.round((5 * (Number(rawLubeOilTemp) * 100) - 160) / 9)
+        : rawLubeOilTemp;
+
+      this.com5['LubeoilTemp'] = convertedLubeOilTemp;
+
+      // Convert Fahrenheit to Celsius for Discharge Air Temp: round((5 * AI_16_COMP5 - 160) / 9)
+      const rawDischargeTemp = this.com5['DischargeAirTemp'] ?? this.com5['AI_16_COMP5'] ?? this.com5['AI-16-COMP5'];
+      const convertedDischargeTemp = rawDischargeTemp !== undefined && rawDischargeTemp !== null
+        ? Math.round((5 * Number(rawDischargeTemp) - 160) / 9)
+        : rawDischargeTemp;
+
+      this.com5['DischargeAirTemp'] = convertedDischargeTemp;
+
+      // Convert Fahrenheit to Celsius for Inlet Stage 1 / Stage 2: round((5 * val - 160) / 9)
+      const rawInletStage2 = this.com5['InletAirTempStage2'] ?? this.com5['InletAirTemStage'] ?? this.com5['InletAirTempStage'];
+      const convertedInletStage2 = rawInletStage2 !== undefined && rawInletStage2 !== null
+        ? Math.round((5 * Number(rawInletStage2) - 160) / 9)
+        : rawInletStage2;
+
+      this.com5['InletAirTempStage2'] = convertedInletStage2;
+
+      // Convert Fahrenheit to Celsius for Inlet Stage 2 / Stage 3: round((5 * val - 160) / 9)
+      const rawInletStage3 = this.com5['InletAirTempStage3'] ?? this.com5['InletAirTempStage2_3'];
+      const convertedInletStage3 = rawInletStage3 !== undefined && rawInletStage3 !== null
+        ? Math.round((5 * Number(rawInletStage3) - 160) / 9)
+        : rawInletStage3;
+
+      this.com5['InletAirTempStage3'] = convertedInletStage3;
+
+      this.updateChart('chartOptions1', convertedLubeOilTemp, 60);
+      this.updateChart('chartOptions2', convertedDischargeTemp, 60);
+      this.updateChart('chartOptions3', convertedInletStage2, 60);
+      this.updateChart('chartOptions4', convertedInletStage3, 60);
 
       this.updateChart('chartOptions5', this.com5['MOTOR_CURR_COMP5'], 300);
       this.updateChart('chartOptions6', this.com5['VibrationStage1'] || 0, 100);
       this.updateChart('chartOptions7', this.com5['VibrationStgae2'], 100);
       this.updateChart('chartOptions8', this.com5['VibrationStgae3'] || 0, 100);
 
-      this.updateRadialChart('chartROptions1', this.com5['LubeoilPressure'], 10, 'kg/cm²');
-      this.updateRadialChart('chartROptions2', this.com5['SystemPressure'] / 100, 10, 'kg/cm²');
+      // Lube oil pressure: (LubeoilPressure * 100) / 14.1 (psi to kg/cm²)
+      const rawLubeoilPressure = this.com5['LubeoilPressure'] ?? this.com5['LubeOilPressure'];
+      const convertedLubeoilPressure = rawLubeoilPressure !== undefined && rawLubeoilPressure !== null
+        ? parseFloat(((Number(rawLubeoilPressure) * 100) / 14.1).toFixed(2))
+        : rawLubeoilPressure;
+
+      this.com5['LubeoilPressure'] = convertedLubeoilPressure;
+
+      // System pressure: SystemPressure / 14.1 (psi to kg/cm²)
+      const rawSystemPressure = this.com5['SystemPressure'];
+      const convertedSystemPressure = rawSystemPressure !== undefined && rawSystemPressure !== null
+        ? parseFloat((Number(rawSystemPressure) / 14.1).toFixed(2))
+        : rawSystemPressure;
+
+      this.com5['SystemPressure'] = convertedSystemPressure;
+
+      this.updateRadialChart('chartROptions1', convertedLubeoilPressure, 10, 'kg/cm²');
+      this.updateRadialChart('chartROptions2', convertedSystemPressure, 10, 'kg/cm²');
       this.updateRadialChart('chartROptions3', this.com5['AirFlow'], 30000, 'Nm³/hr');
       this.updateRadialChart('chartROptions4', this.com5['RUN_HR_COMP5'], 100000);
 

@@ -522,18 +522,78 @@ export class Compressor3Component implements OnInit {
       this.com3 = data;
       // console.log(this.com3['InletAirTempStage3']);
 
-      this.updateChart('chartOptions1', this.com3['LubeOilTemp'], 60);
-      this.updateChart('chartOptions2', this.com3['DischargeAirTemp'], 60);
-      this.updateChart('chartOptions3', this.com3['InletAirTempStage2'], 60);
-      this.updateChart('chartOptions4', this.com3['InletAirTempStage3'], 60);
+      // Convert Fahrenheit to Celsius for Lube Oil Temp: round((5 * (rawLubeOilTemp * 100) - 160) / 9)
+      const rawLubeOilTemp = this.com3['LubeOilTemp'] ?? this.com3['AI_5_COMP3'] ?? this.com3['AI-5-COMP3'];
+      const convertedLubeOilTemp = rawLubeOilTemp !== undefined && rawLubeOilTemp !== null
+        ? Math.round((5 * (Number(rawLubeOilTemp) * 100) - 160) / 9)
+        : rawLubeOilTemp;
+
+      this.com3['LubeOilTemp'] = convertedLubeOilTemp;
+
+      // Convert Fahrenheit to Celsius: round((5 * AI_16_COMP3 - 160) / 9)
+      const rawDischargeTemp = this.com3['DischargeAirTemp'] ?? this.com3['AI_16_COMP3'] ?? this.com3['AI-16-COMP3'];
+      const convertedDischargeTemp = rawDischargeTemp !== undefined && rawDischargeTemp !== null
+        ? Math.round((5 * Number(rawDischargeTemp) - 160) / 9)
+        : rawDischargeTemp;
+
+      this.com3['DischargeAirTemp'] = convertedDischargeTemp;
+
+      // Convert Fahrenheit to Celsius: round((5 * val - 160) / 9)
+      const rawInletStage2 = this.com3['InletAirTempStage2'] ?? this.com3['InletAirTemStage'] ?? this.com3['InletAirTempStage'];
+      const convertedInletStage2 = rawInletStage2 !== undefined && rawInletStage2 !== null
+        ? Math.round((5 * Number(rawInletStage2) - 160) / 9)
+        : rawInletStage2;
+
+      this.com3['InletAirTempStage2'] = convertedInletStage2;
+
+      const rawInletStage3 = this.com3['InletAirTempStage3'] ?? this.com3['InletAirTempStage2_3'];
+      const convertedInletStage3 = rawInletStage3 !== undefined && rawInletStage3 !== null
+        ? Math.round((5 * Number(rawInletStage3) - 160) / 9)
+        : rawInletStage3;
+
+      this.com3['InletAirTempStage3'] = convertedInletStage3;
+
+      this.updateChart('chartOptions1', convertedLubeOilTemp, 60);
+      this.updateChart('chartOptions2', convertedDischargeTemp, 60);
+      this.updateChart('chartOptions3', convertedInletStage2, 60);
+      this.updateChart('chartOptions4', convertedInletStage3, 60);
 
       this.updateChart('chartOptions5', this.com3['MotorCurrent'], 300);
       this.updateChart('chartOptions6', this.com3['VibrationStgae1'], 100);
       this.updateChart('chartOptions7', this.com3['VibrationStage2'], 100);
       this.updateChart('chartOptions8', this.com3['VibrationStgae3'] || 0, 100);
 
-      this.updateRadialChart('chartROptions1', this.com3['LubeoilPressure'], 10, 'kg/cm²');
-      this.updateRadialChart('chartROptions2', this.com3['SystemPressure'] / 100, 10, 'kg/cm²');
+      // Lube oil pressure: (LubeoilPressure * 100) / 14.1 (psi to kg/cm²)
+      const rawLubeoilPressure = this.com3['LubeoilPressure'] ?? this.com3['LubeOilPressure'];
+      const convertedLubeoilPressure = rawLubeoilPressure !== undefined && rawLubeoilPressure !== null
+        ? parseFloat(((Number(rawLubeoilPressure) * 100) / 14.1).toFixed(2))
+        : rawLubeoilPressure;
+
+      this.com3['LubeoilPressure'] = convertedLubeoilPressure;
+
+      // System pressure: SystemPressure / 14.1 (psi to kg/cm²)
+      const rawSystemPressure = this.com3['SystemPressure'];
+      const convertedSystemPressure = rawSystemPressure !== undefined && rawSystemPressure !== null
+        ? parseFloat((Number(rawSystemPressure) / 14.1).toFixed(2))
+        : rawSystemPressure;
+
+      this.com3['SystemPressure'] = convertedSystemPressure;
+
+      // =========================================================================
+      // SCADA COMPENSATION FLOW MULTIPLIER (1.33068) - KEEPING COMMENTED AS REQUESTED
+      // Tag in SCADA: COMP3_COMPENTATION_FLOW_Sd (~19340.2 Nm³/hr)
+      // Raw tag in OPC Logger: AirFlow (~14534 Nm³/hr)
+      // Ratio: 19340.2 / 14534 = 1.33068
+      //
+      // const rawAirFlow = this.com3['AirFlow'];
+      // const convertedAirFlow = rawAirFlow !== undefined && rawAirFlow !== null
+      //   ? parseFloat((Number(rawAirFlow) * 1.33068).toFixed(1))
+      //   : rawAirFlow;
+      // this.com3['AirFlow'] = convertedAirFlow;
+      // =========================================================================
+
+      this.updateRadialChart('chartROptions1', convertedLubeoilPressure, 10, 'kg/cm²');
+      this.updateRadialChart('chartROptions2', convertedSystemPressure, 10, 'kg/cm²');
       this.updateRadialChart('chartROptions3', this.com3['AirFlow'], 30000, 'Nm³/hr');
       this.updateRadialChart('chartROptions4', this.com3['RUN_HR_COMP3'], 100000);
     });
