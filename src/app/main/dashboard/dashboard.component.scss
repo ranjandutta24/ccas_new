@@ -204,9 +204,7 @@
 /* --- MAIN CONTAINER --- */
 ::ng-deep {
     .apexcharts-bar-area {
-        transform-box: fill-box;
-        transform-origin: left;
-        animation: barSweep 8s ease-out infinite;
+        animation: none !important;
     }
 }
 

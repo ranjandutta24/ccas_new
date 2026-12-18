@@ -153,17 +153,8 @@ export class DashboardComponent implements OnInit {
           },
         },
         animations: {
-          enabled: true,
-          easing: 'easeinout',
-          speed: 1500, // 1.5 seconds smooth initial growth from left to right
-          animateGradually: {
-            enabled: true,
-            delay: 150
-          },
-          dynamicAnimation: {
-            enabled: true,
-            speed: 350
-          }
+          enabled: false,
+          dynamicAnimation: { enabled: false }
         },
       } as ApexChart,
       plotOptions: {
